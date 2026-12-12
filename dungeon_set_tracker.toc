@@ -1,0 +1,27 @@
+## Interface: 16001
+## Version: 0.2.0
+## Title: Dungeon Set Tracker (Tier 0.5)
+## Notes: Tracks the Dungeon Set 2 (Tier 0.5) quest chain: which quests are done, which are in the quest log, and the items the current quest needs. Open with /dst
+## Notes-deDE: Verfolgt die Questreihe für Dungeonset 2 (T0.5): welche Quests erledigt sind, welche im Questlog stehen und die Gegenstände, die die aktuelle Quest braucht. Öffnen mit /dst
+## Notes-frFR: Suit la chaîne de quêtes de l'ensemble de donjon 2 (T0.5) : les quêtes terminées, celles du journal et les objets demandés par la quête en cours. Ouvrir avec /dst
+## Notes-koKR: 던전 세트 2(티어 0.5) 퀘스트 연계를 추적합니다: 완료한 퀘스트, 퀘스트 목록에 있는 퀘스트, 현재 퀘스트에 필요한 아이템. /dst로 엽니다
+## Notes-ptBR: Acompanha a cadeia de missões do Conjunto de Masmorra 2 (T0.5): quais missões estão concluídas, quais estão no registro e os itens que a missão atual precisa. Abra com /dst
+## Notes-ruRU: Отслеживает цепочку заданий комплекта подземелий 2 (T0.5): какие задания выполнены, какие в журнале и какие предметы нужны для текущего задания. Открыть: /dst
+## Notes-zhCN: 追踪地下城套装2（T0.5）任务链：哪些任务已完成、哪些在任务日志中，以及当前任务需要的物品。用/dst打开
+## Notes-zhTW: 追蹤地城套裝2（T0.5）任務鏈：哪些任務已完成、哪些在任務日誌中，以及目前任務需要的物品。用/dst開啟
+## SavedVariables: DungeonSetTrackerDB
+## SavedVariablesPerCharacter: DungeonSetTrackerCharDB
+
+locales\locales.lua
+locales\deDE.lua
+locales\frFR.lua
+locales\koKR.lua
+locales\ptBR.lua
+locales\ruRU.lua
+locales\zhCN.lua
+locales\zhTW.lua
+data.lua
+sources.lua
+dungeon_set_tracker.lua
+options.lua
+minimap_button.lua
