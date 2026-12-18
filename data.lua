@@ -136,9 +136,29 @@ ns.CLASSES = {
     }),
 }
 
+-- Bodley's four same-named quests (components and amulet pieces) come in four versions, one per
+-- group of classes: the item and the boss go together (Starbreeze Village Relic with Isalien,
+-- Druidical Remains with Mor Grayhoof, Soul Ashes of the Banished with Kormok, Brilliant Sword of
+-- Zealotry with Jarien and Sothos), so a variant's number is the same in all four steps. group is
+-- the class's number where it is known; it is also learnt in the game (from the quest log or the
+-- item in the bags), and what the game shows replaces the number here.
+for _, classFile in ipairs({ "HUNTER", "ROGUE", "PRIEST", "MAGE" }) do
+    ns.CLASSES[classFile].group = 4
+end
+-- Warrior and shaman are thought to be the same as paladin, not checked in the game.
+for _, classFile in ipairs({ "PALADIN", "WARRIOR", "SHAMAN" }) do
+    ns.CLASSES[classFile].group = 3
+end
+-- Warlock and druid from Wowhead's Forever page for quest 8963.
+for _, classFile in ipairs({ "WARLOCK", "DRUID" }) do
+    ns.CLASSES[classFile].group = 1
+end
+for classFile, class in pairs(ns.CLASSES) do
+    class.file = classFile
+end
+
 -- Steps: name, and either ids (shared quests), classQuest (a key in the class's quests) or
--- variants (Bodley hands out one of four at random; each variant has its own ids and item or
--- boss). items: { itemID, count, name }, a count of nil only shows how many you have;
+-- variants (one of four, see above; each variant has its own ids and item or boss). items: { itemID, count, name }, a count of nil only shows how many you have;
 -- { faction = { Alliance = {...}, Horde = {...} } } differs per faction; { d1 = "slot" } is the
 -- class's Dungeon Set 1 piece. gold is the gold the step costs.
 local COMPONENT_VARIANTS = {
@@ -148,10 +168,10 @@ local COMPONENT_VARIANTS = {
     { items = { { 22228, 1, "Brilliant Sword of Zealotry" } }, note = "Tyr's Hand, Eastern Plaguelands" },
 }
 local AMULET_NOTES = {
-    "Jarien and Sothos, Stratholme Live (Balnazzar's room)",
-    "Kormok, Scholomance (Ras Frostwhisper's room)",
-    "Mor Grayhoof, Lower Blackrock Spire (War Master Voone's room)",
     "Isalien, Dire Maul East (Alzzin the Wildshaper's room)",
+    "Mor Grayhoof, Lower Blackrock Spire (War Master Voone's room)",
+    "Kormok, Scholomance (Ras Frostwhisper's room)",
+    "Jarien and Sothos, Stratholme Live (Balnazzar's room)",
 }
 
 local function Variants(idList, template)
@@ -270,10 +290,10 @@ ns.PARTS = {
                 note = "Also Ash of Asharell, from Executor Asharell in Burning Steppes",
             },
             { name = "Components of Importance", variants = Variants({ 8963, 8962, 8965, 8964 }, COMPONENT_VARIANTS) },
-            { name = "The Left Piece of Lord Valthalak's Amulet", variants = Variants({ 8968, 8969, 8966, 8967 }, AMULET_NOTES) },
+            { name = "The Left Piece of Lord Valthalak's Amulet", variants = Variants({ 8967, 8966, 8969, 8968 }, AMULET_NOTES) },
             { name = "I See Alcaz Island In Your Future...", ids = { 8970 }, items = { { 22094, 20, "Bloodkelp" } } },
             { name = "More Components of Importance", variants = Variants({ 8985, 8986, 8988, 8987 }, COMPONENT_VARIANTS) },
-            { name = "The Right Piece of Lord Valthalak's Amulet", variants = Variants({ 8991, 8992, 8989, 8990 }, AMULET_NOTES) },
+            { name = "The Right Piece of Lord Valthalak's Amulet", variants = Variants({ 8990, 8989, 8992, 8991 }, AMULET_NOTES) },
             {
                 name = "Final Preparations",
                 ids = { 8994 },

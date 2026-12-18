@@ -9,6 +9,7 @@ The window shows the quest chain for your class in its four parts: which quests 
 - **The quest chain** - the quest chain for a class's Dungeon Set 2 in four parts, with the pieces each part gives.
 - **Items** - click a quest to fold out the items it needs, with how many you have in your bags and bank and how many the quest needs. A finished quest has a tick by each item. The gold a quest costs is shown too.
 - **Parts** - click a part's heading to fold the whole part in or out.
+- **Item tooltips** - an item a quest in the chain needs says so in its tooltip, with the name of the quest, until the character you are playing has done that quest.
 - **Where to get an item** - under each item still needed: who drops it, what it is found in, what it is disenchanted from, who sells it, which profession makes it, and whether it can be bought in the auction house.
 - **The new dungeon sets** - each piece of a set with where it drops, and whether you have it in your bags or bank or wear it.
 - **Your characters** - each character you have played with the addon on, and how far it has come. Another character's list is from the last time you played it.

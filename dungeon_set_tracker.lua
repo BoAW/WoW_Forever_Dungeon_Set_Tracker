@@ -227,20 +227,60 @@ local function AnyInLog(ids)
     return false
 end
 
--- Returns "done", "inLog" or "missing", and for a random step the variant done or in the quest log.
+-- The number of the class's version of Bodley's quests, or nil when not known yet. What the game
+-- has shown (see LearnClassGroup) comes before the number in data.lua, which may be a guess.
+local function GetClassGroup(class)
+    return class and ((DungeonSetTrackerDB.bodleyGroups or {})[class.file] or class.group)
+end
+
+-- The class of the character you are logged in as gets the version it has in the quest log, or
+-- whose item it has in its bags (the items only drop while the quest is taken).
+local function LearnClassGroup(step, class)
+    if not class then
+        return
+    end
+    local getCount = (C_Item and C_Item.GetItemCount) or GetItemCount
+    for index, variant in ipairs(step.variants) do
+        local found = AnyInLog(variant.ids)
+        for _, item in ipairs(variant.items or {}) do
+            if (getCount(item[1]) or 0) > 0 then
+                found = true
+            end
+        end
+        if found then
+            DungeonSetTrackerDB.bodleyGroups = DungeonSetTrackerDB.bodleyGroups or {}
+            DungeonSetTrackerDB.bodleyGroups[class.file] = index
+            return
+        end
+    end
+end
+
+-- The game can flag several versions of a step as completed when one is turned in, so the
+-- version is taken from the class, never from the completed flags.
+local function GetVariantState(step, class)
+    LearnClassGroup(step, class)
+    local group = GetClassGroup(class)
+    if group then
+        local variant = step.variants[group]
+        if AnyCompleted(variant.ids) then
+            return "done", variant
+        elseif AnyInLog(variant.ids) then
+            return "inLog", variant
+        end
+        return "missing", variant
+    end
+    for _, variant in ipairs(step.variants) do
+        if AnyCompleted(variant.ids) then
+            return "done"
+        end
+    end
+    return "missing"
+end
+
+-- Returns "done", "inLog" or "missing", and for a random step the class's variant when known.
 local function GetStepState(step, class)
     if step.variants then
-        for _, variant in ipairs(step.variants) do
-            if AnyCompleted(variant.ids) then
-                return "done", variant
-            end
-        end
-        for _, variant in ipairs(step.variants) do
-            if AnyInLog(variant.ids) then
-                return "inLog", variant
-            end
-        end
-        return "missing"
+        return GetVariantState(step, class)
     end
     local ids = step.ids or class.quests[step.classQuest]
     if AnyCompleted(ids) then
@@ -448,10 +488,9 @@ local function SnapshotView(character)
         title = character.name .. " - " .. GetClassName(character.class),
         State = function(step, key)
             local saved = character.steps[key]
-            if not saved then
-                return "missing"
-            end
-            return saved[1], saved[2] and step.variants and step.variants[saved[2]]
+            local group = GetClassGroup(ns.CLASSES[character.class])
+            local variant = step.variants and step.variants[group or (saved and saved[2]) or 0]
+            return saved and saved[1] or "missing", variant
         end,
         Count = function(itemID)
             return character.counts[itemID] or 0
@@ -474,8 +513,9 @@ local function TicksView(classFile, ticks, title, list)
         ticks = ticks,
         list = list,
         title = title,
-        State = function(_, key)
-            return ticks[key] and "done" or "missing"
+        State = function(step, key)
+            local group = GetClassGroup(ns.CLASSES[classFile])
+            return ticks[key] and "done" or "missing", step.variants and group and step.variants[group]
         end,
     }
 end
@@ -783,9 +823,13 @@ local SOURCE_INDENT = DETAIL_INDENT + 16
 -- Each source on a line of its own below the kind's label.
 local SOURCE_ENTRY_INDENT = SOURCE_INDENT + 12
 
--- One source: its name, then the chance when the data has it.
-local function FormatSource(source)
+-- One source: its name, its zone when another source in the list has the same name,
+-- then the chance when the data has it.
+local function FormatSource(source, sameName)
     local text = source[1]
+    if sameName and source[2] then
+        text = text .. " (" .. source[2] .. ")"
+    end
     if source[3] then
         text = text .. " " .. source[3] .. "%"
     end
@@ -810,9 +854,15 @@ local function AddSourceLines(state, itemID)
                 table.sort(sorted, function(a, b)
                     return a[1] < b[1]
                 end)
+                -- Names that occur more than once get their zone, so the sources can be told apart.
+                local nameCount = {}
+                for _, source in ipairs(list) do
+                    nameCount[source[1]] = (nameCount[source[1]] or 0) + 1
+                end
                 local zones, seenZones = {}, {}
                 for _, source in ipairs(sorted) do
-                    AddLine(state, COLOUR_NOTE .. FormatSource(source) .. "|r", SOURCE_ENTRY_INDENT, nil, nil, nil, true)
+                    AddLine(state, COLOUR_NOTE .. FormatSource(source, nameCount[source[1]] > 1) .. "|r",
+                        SOURCE_ENTRY_INDENT, nil, nil, nil, true)
                     local zone = source[2]
                     if zone and not seenZones[zone] then
                         seenZones[zone] = true
@@ -1776,6 +1826,58 @@ local function CheckSetData()
             end
         end
     end
+end
+
+-- Item tooltips ------------------------------------------------------------------------------
+-- An item a quest in the chain needs says so in its tooltip, as long as the character you are
+-- logged in as has not done that quest. A random step (Bodley's components and amulet pieces)
+-- names only the variant in the quest log; before it is taken, every variant's item names it.
+
+local function AddStepItemLines(tooltip, itemID, class, faction)
+    for _, part in ipairs(ns.PARTS) do
+        for _, step in ipairs(part.steps) do
+            local state, variant = GetStepState(step, class)
+            if state ~= "done" then
+                local lists = {}
+                if variant then
+                    lists[1] = variant.items
+                elseif step.variants then
+                    for _, each in ipairs(step.variants) do
+                        table.insert(lists, each.items)
+                    end
+                else
+                    lists[1] = step.items
+                end
+                local used = false
+                for _, items in ipairs(lists) do
+                    for _, item in ipairs(items or {}) do
+                        if ResolveItem(item, class, faction) == itemID then
+                            used = true
+                        end
+                    end
+                end
+                if used then
+                    tooltip:AddLine("Dungeon Set Tracker: " .. L["used for %s"]:format(StepName(step, class)),
+                        NORMAL_FONT_COLOR:GetRGB())
+                end
+            end
+        end
+    end
+end
+
+local function OnItemTooltip(tooltip, data)
+    if tooltip ~= GameTooltip or not (data and data.id) then
+        return
+    end
+    local _, classFile = UnitClass("player")
+    local class = ns.CLASSES[classFile]
+    if class then
+        AddStepItemLines(tooltip, data.id, class, UnitFactionGroup("player"))
+    end
+end
+
+if TooltipDataProcessor and TooltipDataProcessor.AddTooltipPostCall then
+    TooltipDataProcessor.AddTooltipPostCall(Enum.TooltipDataType.Item, OnItemTooltip)
 end
 
 -- Events -------------------------------------------------------------------------------------

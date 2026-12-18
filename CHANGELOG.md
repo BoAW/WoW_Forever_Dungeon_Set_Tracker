@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.3.0 - 18 December 2026
+
+- An item a quest in the chain needs says so in its tooltip, with the name of the quest, until the character you are playing has done that quest.
+- When two sources of an item have the same name, each shows its zone in brackets, so they can be told apart.
+- Components of Importance and the amulet pieces show the version your class gets, not the first of the four. For hunters, rogues, priests and mages it is the Brilliant Sword of Zealotry and Jarien and Sothos, for paladins, warriors and shamans the Soul Ashes of the Banished and Kormok, for warlocks and druids the Starbreeze Village Relic and Isalien, also in their lists with ticks. When a character has one of the quests in its quest log, or one of the four items in its bags, the version is learnt for its class, and it replaces the one given here if it is another.
+
 ## 0.2.0 - 12 December 2026
 
 - The Dungeon Set Tracker page in the game's options: the profile in use, the minimap button, and which characters and sets are shown.
