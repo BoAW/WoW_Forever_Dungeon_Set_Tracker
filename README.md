@@ -46,7 +46,7 @@ The window shows the quest chain for your class in its four parts: which quests 
 | File | What it does |
 | --- | --- |
 | `dungeon_set_tracker.toc` | The addon's name, version and the files it loads. |
-| `locales/` | The texts in each language. |
+| `locales/` | The texts in each language. `enUS.lua` holds the English texts in groups, such as `L.Options.ShowMinimapButton`; the file for the game's language replaces the ones it translates, and a text without a translation is shown in English. |
 | `data.lua` | The quest chain for each class, and the new dungeon sets with where each piece drops. |
 | `sources.lua` | Where to get each item: who drops it, what it is found in, what it is disenchanted from, who sells it and which profession makes it. |
 | `dungeon_set_tracker.lua` | The window, the quest and item counts, your characters, the lists with ticks, the profiles and the `/dst` command. |

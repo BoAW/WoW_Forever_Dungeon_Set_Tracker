@@ -33,9 +33,9 @@ end
 local function ShowTooltip(self)
     GameTooltip:SetOwner(self, "ANCHOR_LEFT")
     GameTooltip:AddLine("Dungeon Set Tracker")
-    GameTooltip:AddLine(L["Click to open or close the window."], 1, 1, 1)
-    GameTooltip:AddLine(L["Right-click to open the options."], 1, 1, 1)
-    GameTooltip:AddLine(L["Drag to move the button around the minimap."], 1, 1, 1)
+    GameTooltip:AddLine(L.MinimapButton.ClickToOpenOrClose, 1, 1, 1)
+    GameTooltip:AddLine(L.MinimapButton.RightClickToOpenOptions, 1, 1, 1)
+    GameTooltip:AddLine(L.MinimapButton.DragToMoveButtonAround, 1, 1, 1)
     GameTooltip:Show()
 end
 

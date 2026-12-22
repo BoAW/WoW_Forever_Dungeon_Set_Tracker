@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.3.1 - 22 December 2026
+
+- Internal clean-up of the language files.
+
 ## 0.3.0 - 18 December 2026
 
 - An item a quest in the chain needs says so in its tooltip, with the name of the quest, until the character you are playing has done that quest.

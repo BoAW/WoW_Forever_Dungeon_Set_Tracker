@@ -187,9 +187,17 @@ local function Variants(idList, template)
     return variants
 end
 
+-- The headings the folded parts were saved by in 0.3.0 and earlier, to carry the choice over.
+ns.ENGLISH_PART_HEADINGS = {
+    Part1Wrists = "Part 1: Wrists",
+    Part2BeltAndGloves = "Part 2: Belt and gloves",
+    Part3LegsShouldersAnd = "Part 3: Legs, shoulders and boots",
+    Part4HeadAndChest = "Part 4: Head and chest",
+}
+
 ns.PARTS = {
     {
-        title = "Part 1: Wrists",
+        name = "Part1Wrists",
         rewards = { "wrist" },
         steps = {
             {
@@ -207,7 +215,7 @@ ns.PARTS = {
         },
     },
     {
-        title = "Part 2: Belt and gloves",
+        name = "Part2BeltAndGloves",
         rewards = { "belt", "gloves" },
         steps = {
             { name = "A Supernatural Device", ids = { 8922, 8923 } },
@@ -239,7 +247,7 @@ ns.PARTS = {
         },
     },
     {
-        title = "Part 3: Legs, shoulders and boots",
+        name = "Part3LegsShouldersAnd",
         rewards = { "legs", "shoulders", "boots" },
         steps = {
             { name = "In Search of Anthion", ids = { 8929, 8930 } },
@@ -275,7 +283,7 @@ ns.PARTS = {
         },
     },
     {
-        title = "Part 4: Head and chest",
+        name = "Part4HeadAndChest",
         rewards = { "head", "chest" },
         steps = {
             { name = "Bodley's Unfortunate Fate", ids = { 8960, 9032 } },

@@ -47,49 +47,49 @@ local divider = content:CreateTexture(nil, "ARTWORK")
 divider:SetColorTexture(1, 1, 1, 0.15)
 divider:SetHeight(1)
 local description = CreateText("GameFontHighlight")
-description:SetText(L["Tracks the Dungeon Set 2 (Tier 0.5) quest chain and the new dungeon sets. Open the window with /dst or the helmet button on the minimap."])
+description:SetText(L.Options.TracksDungeonSet2Tier)
 
 local profileHeader = CreateText("GameFontHighlightLarge")
-profileHeader:SetText(L["Profile"])
+profileHeader:SetText(L.Options.Profile)
 local profileText = CreateText("GameFontNormal")
 profileText:SetTextColor(0.8, 0.8, 0.8)
-profileText:SetText(L["All characters use the shared profile until you choose another one."])
+profileText:SetText(L.Options.AllCharactersUseSharedProfile)
 local profileLabel = CreateText("GameFontNormal")
-profileLabel:SetText(L["Profile in use"])
+profileLabel:SetText(L.Options.ProfileInUse)
 local profileSelector
 local profileCharacters = CreateText("GameFontNormal")
 profileCharacters:SetTextColor(0.8, 0.8, 0.8)
 
 local generalHeader = CreateText("GameFontHighlightLarge")
-generalHeader:SetText(L["General"])
+generalHeader:SetText(L.Options.General)
 local Layout
 local minimapCheck = CreateCheckbox(function(_, checked)
     ns.GetProfile().hideMinimapButton = not checked or nil
     ns.UpdateMinimapButton()
 end)
-minimapCheck.Label:SetText(L["Show minimap button"])
+minimapCheck.Label:SetText(L.Options.ShowMinimapButton)
 local minimapText = CreateText("GameFontNormalSmall")
 minimapText:SetTextColor(0.8, 0.8, 0.8)
-minimapText:SetText(L["Shows the helmet button on the edge of the minimap. Drag it to move it. When it is hidden, type /dst options to come back here."])
+minimapText:SetText(L.Options.ShowsHelmetButtonOnEdge)
 
 local textSizeLabel = CreateText("GameFontNormal")
-textSizeLabel:SetText(L["Text size"])
+textSizeLabel:SetText(L.Common.TextSize)
 local textSizeSelector
 local textSizeText = CreateText("GameFontNormalSmall")
 textSizeText:SetTextColor(0.8, 0.8, 0.8)
-textSizeText:SetText(L["The size of the text in the window. The window grows with the text. The Aa button in the window changes it too."])
+textSizeText:SetText(L.Options.SizeOfTextInWindow)
 
 local charactersHeader = CreateText("GameFontHighlightLarge")
-charactersHeader:SetText(L["Characters"])
+charactersHeader:SetText(L.Options.Characters)
 local charactersText = CreateText("GameFontNormalSmall")
 charactersText:SetTextColor(0.8, 0.8, 0.8)
-charactersText:SetText(L["Untick a character to hide it from the Showing field. Its progress is kept."])
+charactersText:SetText(L.Options.UntickCharacterToHideIt)
 
 local setsHeader = CreateText("GameFontHighlightLarge")
-setsHeader:SetText(L["Sets"])
+setsHeader:SetText(L.Options.Sets)
 local setsText = CreateText("GameFontNormalSmall")
 setsText:SetTextColor(0.8, 0.8, 0.8)
-setsText:SetText(L["Untick a set to hide it from the Set field. At least one set is always shown."])
+setsText:SetText(L.Options.UntickSetToHideIt)
 
 -- Rows for characters and sets, made as they are needed and reused.
 local characterRows, setRows = {}, {}
@@ -130,7 +130,7 @@ end
 
 -- The Set field's sets in its order: the Dungeon Set 2 quest chain, then the dungeon sets.
 local function GetSets()
-    local sets = { { key = ns.QUEST_CHAIN_SET, name = L["Dungeon Set 2 (Tier 0.5)"], where = L["Quest chain"] } }
+    local sets = { { key = ns.QUEST_CHAIN_SET, name = L.Common.DungeonSet2Tier0, where = L.Options.QuestChain } }
     for _, set in ipairs(ns.DUNGEON_SETS) do
         table.insert(sets, { key = set.key, name = set.name, where = set.place .. ", " .. set.levels })
     end
@@ -138,7 +138,7 @@ local function GetSets()
 end
 
 local function OwnProfileTitle()
-    return L["This character only (%s)"]:format(ns.GetFullName())
+    return L.Options.ThisCharacterOnlyN:format(ns.GetFullName())
 end
 
 local function ProfileCharactersText()
@@ -167,7 +167,7 @@ local function OpenProfileMenu(button)
         Layout()
     end
     MenuUtil.CreateContextMenu(button, function(_, root)
-        root:CreateRadio(L["Shared by all characters"], function()
+        root:CreateRadio(L.Options.SharedByAllCharacters, function()
             return not DungeonSetTrackerCharDB.ownProfile
         end, function()
             Select(false)
@@ -223,9 +223,9 @@ function Layout()
     profileLabel:SetPoint("TOPLEFT", content, "TOPLEFT", INDENT, y - 3)
     profileSelector:ClearAllPoints()
     profileSelector:SetPoint("TOPLEFT", content, "TOPLEFT", INDENT + 140, y)
-    profileSelector.Text:SetText(DungeonSetTrackerCharDB.ownProfile and OwnProfileTitle() or L["Shared by all characters"])
+    profileSelector.Text:SetText(DungeonSetTrackerCharDB.ownProfile and OwnProfileTitle() or L.Options.SharedByAllCharacters)
     y = y - 30
-    profileCharacters:SetText(L["Characters on this profile: %s"]:format(ProfileCharactersText()))
+    profileCharacters:SetText(L.Options.CharactersOnThisProfileN:format(ProfileCharactersText()))
     PlaceText(profileCharacters, INDENT, 22)
 
     PlaceText(generalHeader, LEFT, 8)
@@ -251,7 +251,7 @@ function Layout()
         row.hiddenTable = profile.hiddenCharacters
         row:SetChecked(not profile.hiddenCharacters[key])
         row.Label:SetText(character.name .. "   " .. ClassColour(character.class) .. ns.GetClassName(character.class)
-            .. "|r" .. (key == ownKey and (COLOUR_NOTE .. "   (" .. L["this character"] .. ")|r") or ""))
+            .. "|r" .. (key == ownKey and (COLOUR_NOTE .. "   (" .. L.Common.ThisCharacter .. ")|r") or ""))
         row:Show()
         Place(row, INDENT, ROW_HEIGHT)
     end
@@ -311,7 +311,7 @@ helpScroll:SetScrollChild(helpContent)
 
 local helpTitle = helpContent:CreateFontString(nil, "ARTWORK", "GameFontHighlightHuge")
 helpTitle:SetJustifyH("LEFT")
-helpTitle:SetText(L["Help"])
+helpTitle:SetText(L.Options.Help)
 helpTitle:SetPoint("TOPLEFT", LEFT, -12)
 local helpDivider = helpContent:CreateTexture(nil, "ARTWORK")
 helpDivider:SetColorTexture(1, 1, 1, 0.15)
@@ -352,7 +352,7 @@ events:SetScript("OnEvent", function(self, _, loaded)
     self:UnregisterEvent("ADDON_LOADED")
     local category = Settings.RegisterCanvasLayoutCategory(panel, "Dungeon Set Tracker")
     Settings.RegisterAddOnCategory(category)
-    local helpCategory = Settings.RegisterCanvasLayoutSubcategory(category, helpPanel, L["Help"])
+    local helpCategory = Settings.RegisterCanvasLayoutSubcategory(category, helpPanel, L.Options.Help)
     function ns.OpenSettings()
         Settings.OpenToCategory(category:GetID())
     end

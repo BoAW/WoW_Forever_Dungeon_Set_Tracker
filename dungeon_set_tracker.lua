@@ -371,9 +371,9 @@ local SLOT_NAMES = {
 -- they are in data.lua.
 local function DropText(source)
     if source == "No drop known yet" then
-        return L["No drop known yet"]
+        return L.DungeonSetTracker.NoDropKnownYet
     end
-    return (source:gsub("^Trash", L["Trash"]):gsub("up to", L["up to"]))
+    return (source:gsub("^Trash", L.DungeonSetTracker.Trash):gsub("up to", L.DungeonSetTracker.UpTo))
 end
 
 local function ResolveItem(item, class, faction)
@@ -466,7 +466,7 @@ local function LiveView()
         classFile = classFile,
         class = class,
         faction = UnitFactionGroup("player"),
-        title = GetFullName() .. " - " .. GetClassName(classFile) .. COLOUR_NOTE .. " (" .. L["this character"] .. ")|r",
+        title = GetFullName() .. " - " .. GetClassName(classFile) .. COLOUR_NOTE .. " (" .. L.Common.ThisCharacter .. ")|r",
         State = function(step)
             return GetStepState(step, class)
         end,
@@ -523,7 +523,7 @@ end
 local function ClassTicksView(classFile)
     DungeonSetTrackerDB.classTicks[classFile] = DungeonSetTrackerDB.classTicks[classFile] or {}
     return TicksView(classFile, DungeonSetTrackerDB.classTicks[classFile],
-        GetClassName(classFile) .. COLOUR_NOTE .. " (" .. L["your ticks"] .. ")|r")
+        GetClassName(classFile) .. COLOUR_NOTE .. " (" .. L.DungeonSetTracker.YourTicks .. ")|r")
 end
 
 local function ListView(list)
@@ -640,7 +640,7 @@ local function GetProgress(view)
                 have = have + 1
             end
         end
-        return L["%d / %d pieces"]:format(have, #set.pieces)
+        return L.DungeonSetTracker.NNPieces:format(have, #set.pieces)
     end
     local anyDone, firstOpen = false, nil
     for partIndex, part in ipairs(ns.PARTS) do
@@ -652,13 +652,13 @@ local function GetProgress(view)
             end
         end
         if not firstOpen and done < #part.steps then
-            firstOpen = L["Part %d"]:format(partIndex) .. " · " .. done .. " / " .. #part.steps
+            firstOpen = L.DungeonSetTracker.PartN:format(partIndex) .. " · " .. done .. " / " .. #part.steps
         end
     end
     if not anyDone then
-        return L["Not started"]
+        return L.DungeonSetTracker.NotStarted
     end
-    return firstOpen or L["Done"]
+    return firstOpen or L.DungeonSetTracker.Done
 end
 
 -- Lines --------------------------------------------------------------------------------------
@@ -813,11 +813,11 @@ end
 
 -- The kinds of source in ns.ITEM_SOURCES, in the order they are shown, with their label.
 local SOURCE_KINDS = {
-    { key = "droppedBy", label = "Dropped by:" },
-    { key = "containedIn", label = "Contained in:" },
-    { key = "disenchantedFrom", label = "Disenchanted from:" },
-    { key = "soldBy", label = "Sold by:" },
-    { key = "createdBy", label = "Created by:" },
+    { key = "droppedBy", label = L.Sources.DroppedBy },
+    { key = "containedIn", label = L.Sources.ContainedIn },
+    { key = "disenchantedFrom", label = L.Sources.DisenchantedFrom },
+    { key = "soldBy", label = L.Sources.SoldBy },
+    { key = "createdBy", label = L.Sources.CreatedBy },
 }
 local SOURCE_INDENT = DETAIL_INDENT + 16
 -- Each source on a line of its own below the kind's label.
@@ -845,7 +845,7 @@ local function AddSourceLines(state, itemID)
         for _, kind in ipairs(SOURCE_KINDS) do
             local list = sources[kind.key]
             if list and #list > 0 then
-                AddLine(state, COLOUR_NOTE .. L[kind.label] .. "|r", SOURCE_INDENT)
+                AddLine(state, COLOUR_NOTE .. kind.label .. "|r", SOURCE_INDENT)
                 -- The sources and their zones are shown in alphabetical order.
                 local sorted = {}
                 for index, source in ipairs(list) do
@@ -871,18 +871,18 @@ local function AddSourceLines(state, itemID)
                 end
                 local more = (list.total or #list) - #list
                 if more > 0 then
-                    AddLine(state, COLOUR_NOTE .. L["and %d more"]:format(more) .. "|r", SOURCE_ENTRY_INDENT)
+                    AddLine(state, COLOUR_NOTE .. L.DungeonSetTracker.AndNMore:format(more) .. "|r", SOURCE_ENTRY_INDENT)
                 end
                 if #zones > 0 then
                     table.sort(zones)
-                    AddLine(state, COLOUR_NOTE .. L["Zone: %s"]:format(table.concat(zones, ", ")) .. "|r",
+                    AddLine(state, COLOUR_NOTE .. L.DungeonSetTracker.ZoneN:format(table.concat(zones, ", ")) .. "|r",
                         SOURCE_INDENT, nil, nil, nil, true)
                 end
             end
         end
     end
     if IsTradeable(itemID) then
-        AddLine(state, COLOUR_NOTE .. L["Auction house"] .. "|r", SOURCE_INDENT)
+        AddLine(state, COLOUR_NOTE .. L.DungeonSetTracker.AuctionHouse .. "|r", SOURCE_INDENT)
     end
 end
 
@@ -895,7 +895,7 @@ local function AddItems(state, items, view, done)
         if done then
             text = ICON_DONE .. " " .. name
         elseif not view.Count then
-            text = need and (L["Needs %d"]:format(need) .. "  " .. name) or name
+            text = need and (L.DungeonSetTracker.NeedsN:format(need) .. "  " .. name) or name
         elseif need then
             local have = view.Count(itemID)
             local colour = have >= need and COLOUR_ENOUGH or COLOUR_SHORT
@@ -918,13 +918,13 @@ local function AddDetails(state, step, variant, view, done)
     end
     if step.gold then
         if done then
-            AddLine(state, ICON_DONE .. " " .. L["%d gold"]:format(step.gold), DETAIL_INDENT)
+            AddLine(state, ICON_DONE .. " " .. L.DungeonSetTracker.NGold:format(step.gold), DETAIL_INDENT)
         elseif not view.Gold then
-            AddLine(state, L["Needs %d gold"]:format(step.gold), DETAIL_INDENT)
+            AddLine(state, L.DungeonSetTracker.NeedsNGold:format(step.gold), DETAIL_INDENT)
         else
             local have = view.Gold()
             local colour = have >= step.gold and COLOUR_ENOUGH or COLOUR_SHORT
-            AddLine(state, colour .. have .. " / " .. step.gold .. "|r  " .. L["gold"], DETAIL_INDENT)
+            AddLine(state, colour .. have .. " / " .. step.gold .. "|r  " .. L.DungeonSetTracker.Gold, DETAIL_INDENT)
         end
     end
     local note = variant and variant.note or step.note
@@ -1151,7 +1151,7 @@ end
 
 local function AddSet(state, set, view)
     AddLine(state, COLOUR_HEADER .. set.name .. "|r")
-    AddLine(state, COLOUR_NOTE .. set.place .. ", " .. L["levels %s"]:format(set.levels) .. "|r", STEP_INDENT, nil, nil, nil, true)
+    AddLine(state, COLOUR_NOTE .. set.place .. ", " .. L.DungeonSetTracker.LevelsN:format(set.levels) .. "|r", STEP_INDENT, nil, nil, nil, true)
     AddLine(state, " ")
     for _, piece in ipairs(set.pieces) do
         AddSetPiece(state, piece, view)
@@ -1164,8 +1164,8 @@ local SetFrameTitle
 local function UpdateHeader(view)
     local set = GetChosenSet()
     SetFrameTitle(window, set and "Dungeon Set Tracker" or "Dungeon Set Tracker (Tier 0.5)")
-    selector.Text:SetText(COLOUR_NOTE .. L["Showing:"] .. "|r " .. view.title)
-    setSelector.Text:SetText(COLOUR_NOTE .. L["Set:"] .. "|r " .. (set and set.name or L["Dungeon Set 2 (Tier 0.5)"]))
+    selector.Text:SetText(COLOUR_NOTE .. L.DungeonSetTracker.Showing .. "|r " .. view.title)
+    setSelector.Text:SetText(COLOUR_NOTE .. L.DungeonSetTracker.Set .. "|r " .. (set and set.name or L.Common.DungeonSet2Tier0))
     local top = -80
     local isList = view.list ~= nil
     local hasTicks = view.kind == "ticks"
@@ -1185,13 +1185,13 @@ local function UpdateHeader(view)
     local info
     if view.kind == "snapshot" then
         local updated = tonumber(date("%d", view.character.updated)) .. date(" %b %H:%M", view.character.updated)
-        info = L["Updated %s, when you last played %s."]:format(updated, view.character.name)
+        info = L.DungeonSetTracker.UpdatedNWhenYouLast:format(updated, view.character.name)
         if not set then
-            info = info .. " " .. L["Alt-click and Ctrl-click work only for the character you are logged in as."]
+            info = info .. " " .. L.DungeonSetTracker.AltClickAndCtrlClick
         end
     elseif view.kind == "ticks" then
-        info = set and L["Your own ticks. Click a piece to tick it or untick it."]
-            or L["Your own ticks. Click a quest to tick it or untick it."]
+        info = set and L.DungeonSetTracker.YourOwnTicksClickPiece
+            or L.DungeonSetTracker.YourOwnTicksClickQuest
     end
     infoText:SetShown(info ~= nil)
     if info then
@@ -1215,10 +1215,10 @@ local function Refresh()
         AddSet(state, set, view)
         if view.kind == "live" and not DungeonSetTrackerCharDB.bankScanned then
             AddLine(state, " ")
-            AddLine(state, COLOUR_NOTE .. L["Open your bank once to count the items in it too."] .. "|r", nil, nil, nil, nil, true)
+            AddLine(state, COLOUR_NOTE .. L.DungeonSetTracker.OpenYourBankOnceTo .. "|r", nil, nil, nil, nil, true)
         end
     elseif not view.class then
-        AddLine(state, COLOUR_NOTE .. L["This class is not tracked yet."] .. "|r", nil, nil, nil, nil, true)
+        AddLine(state, COLOUR_NOTE .. L.DungeonSetTracker.ThisClassIsNotTracked .. "|r", nil, nil, nil, nil, true)
     else
         for partIndex, part in ipairs(ns.PARTS) do
             if partIndex > 1 then
@@ -1230,9 +1230,9 @@ local function Refresh()
             end
             -- A part is folded out until it is folded in; the choice is kept per part for all
             -- characters.
-            local folded = DungeonSetTrackerDB.foldedParts[part.title]
-            AddLine(state, (folded and ICON_COLLAPSED or ICON_EXPANDED) .. " " .. COLOUR_HEADER .. L[part.title] .. "|r", nil, function()
-                DungeonSetTrackerDB.foldedParts[part.title] = not folded or nil
+            local folded = DungeonSetTrackerDB.foldedParts[part.name]
+            AddLine(state, (folded and ICON_COLLAPSED or ICON_EXPANDED) .. " " .. COLOUR_HEADER .. L.Parts[part.name] .. "|r", nil, function()
+                DungeonSetTrackerDB.foldedParts[part.name] = not folded or nil
                 ns.Refresh()
             end)
             if not folded then
@@ -1244,7 +1244,7 @@ local function Refresh()
         end
         if view.kind == "live" and not DungeonSetTrackerCharDB.bankScanned then
             AddLine(state, " ")
-            AddLine(state, COLOUR_NOTE .. L["Open your bank once to count the items in it too."] .. "|r", nil, nil, nil, nil, true)
+            AddLine(state, COLOUR_NOTE .. L.DungeonSetTracker.OpenYourBankOnceTo .. "|r", nil, nil, nil, nil, true)
         end
     end
     for index = state.count + 1, #lines do
@@ -1372,41 +1372,41 @@ end
 
 -- The text of the Help page under Dungeon Set Tracker on the options page (see options.lua).
 ns.HELP_TEXT = table.concat({
-    "|cffffd100" .. L["The list"] .. "|r",
-    L["The quest chain for a class's Dungeon Set 2, also called Tier 0.5, in four parts. Under each part are the pieces it gives."],
-    ICON_DONE .. " " .. L["Done"] .. "   " .. ICON_IN_LOG .. " " .. L["In your quest log"] .. "   " .. ICON_MISSING .. " " .. L["Not done"],
+    "|cffffd100" .. L.DungeonSetTracker.List .. "|r",
+    L.DungeonSetTracker.QuestChainForClasssDungeon,
+    ICON_DONE .. " " .. L.DungeonSetTracker.Done .. "   " .. ICON_IN_LOG .. " " .. L.DungeonSetTracker.InYourQuestLog .. "   " .. ICON_MISSING .. " " .. L.DungeonSetTracker.NotDone,
     "",
-    "|cffffd100" .. L["Choosing what to show"] .. "|r",
-    L["Click the Showing field below the title:"],
-    L["Your characters: each character you have played with the addon on, and how far it has come. Another character's list is from the last time you played it."],
-    L["Classes: a list for each class, where you tick the quests yourself."],
-    L["Named lists: lists with a name you give them, for example for a friend. Make one with + New list, and rename or delete it with the buttons below the Showing field."],
-    L["Set: the Dungeon Set 2 quest chain, or one of the new dungeon sets with where each piece drops."],
+    "|cffffd100" .. L.DungeonSetTracker.ChoosingWhatToShow .. "|r",
+    L.DungeonSetTracker.ClickShowingFieldBelowTitle,
+    L.DungeonSetTracker.YourCharactersEachCharacterYou,
+    L.DungeonSetTracker.ClassesListForEachClass,
+    L.DungeonSetTracker.NamedListsListsWithName,
+    L.DungeonSetTracker.SetDungeonSet2Quest,
     "",
-    "|cffffd100" .. L["Item lists"] .. "|r",
-    L["Click a quest with + or - to fold its list out or in. A quest in your quest log is folded out to begin with. The list shows how many of each item you have and how many the quest needs. In a finished quest each item has a tick."],
-    L["Click a part's heading with + or - to fold the whole part out or in."],
-    L["In a list with ticks, click a quest to tick it or untick it. Under a quest that is not ticked are the items it needs."],
-    L["The quest chain is done in order, so ticking a quest also ticks the quests before it, and unticking a quest also unticks the quests after it."],
-    L["Reset below the Showing field removes every tick in the list, for the quest chain and every dungeon set, so you can start again."],
-    L["Under each item is where you can get it: who drops it, what it is found in, what it is disenchanted from, who sells it, which profession makes it, and whether it can be bought in the auction house."],
+    "|cffffd100" .. L.DungeonSetTracker.ItemLists .. "|r",
+    L.DungeonSetTracker.ClickQuestWithOrTo,
+    L.DungeonSetTracker.ClickPartsHeadingWithOr,
+    L.DungeonSetTracker.InListWithTicksClick,
+    L.DungeonSetTracker.QuestChainIsDoneIn,
+    L.DungeonSetTracker.ResetBelowShowingFieldRemoves,
+    L.DungeonSetTracker.UnderEachItemIsWhere,
     "",
-    "|cffffd100" .. L["Shift-click"] .. "|r",
-    L["Shift-click an item or a quest to put its name in the auction house search field, else in the text field that has the cursor, or in the chat."],
+    "|cffffd100" .. L.DungeonSetTracker.ShiftClick .. "|r",
+    L.DungeonSetTracker.ShiftClickItemOrQuest,
     "",
-    "|cffffd100" .. L["Quests in your quest log"] .. "|r",
-    L["Alt-click (Option-click on a Mac): track the quest, or stop tracking it."],
-    L["Ctrl-click (Cmd-click on a Mac): open the quest in the quest log."],
-    L["These work only for the character you are logged in as."],
+    "|cffffd100" .. L.DungeonSetTracker.QuestsInYourQuestLog .. "|r",
+    L.DungeonSetTracker.AltClickOptionClickOn,
+    L.DungeonSetTracker.CtrlClickCmdClickOn,
+    L.DungeonSetTracker.TheseWorkOnlyForCharacter,
     "",
-    "|cffffd100" .. L["Bank"] .. "|r",
-    L["Items in the bank are counted once you have opened the bank."],
+    "|cffffd100" .. L.DungeonSetTracker.Bank .. "|r",
+    L.DungeonSetTracker.ItemsInBankAreCounted,
     "",
-    "|cffffd100" .. L["Opening the window"] .. "|r",
-    L["Type /dst or click the helmet button on the minimap. Drag the button to move it around the minimap."],
+    "|cffffd100" .. L.DungeonSetTracker.OpeningWindow .. "|r",
+    L.DungeonSetTracker.TypeDstOrClickHelmet,
     "",
-    "|cffffd100" .. L["Options"] .. "|r",
-    L["Right-click the helmet button or type /dst options. There you can hide the minimap button, characters and sets."],
+    "|cffffd100" .. L.DungeonSetTracker.Options .. "|r",
+    L.DungeonSetTracker.RightClickHelmetButtonOr,
 }, "\n")
 
 -- Named lists: new, rename, delete ------------------------------------------------------------
@@ -1428,14 +1428,14 @@ local function OpenClassMenu(button)
 end
 
 local function CreateDialog()
-    dialog = CreateStyledFrame("DungeonSetTrackerListDialog", DIALOG_WIDTH, 100, L["New list"])
+    dialog = CreateStyledFrame("DungeonSetTrackerListDialog", DIALOG_WIDTH, 100, L.DungeonSetTracker.NewList)
     -- A layer above the window and centred on the screen.
     dialog:SetFrameStrata("DIALOG")
     dialog:SetPoint("CENTER")
 
     dialog.nameLabel = dialog:CreateFontString(nil, "OVERLAY", "GameFontNormal")
     dialog.nameLabel:SetPoint("TOPLEFT", PADDING, -36)
-    dialog.nameLabel:SetText(L["Name"])
+    dialog.nameLabel:SetText(L.DungeonSetTracker.Name)
     dialog.nameBox = CreateFrame("EditBox", nil, dialog, "InputBoxTemplate")
     dialog.nameBox:SetHeight(20)
     dialog.nameBox:SetPoint("TOPLEFT", dialog.nameLabel, "BOTTOMLEFT", 6, -4)
@@ -1451,7 +1451,7 @@ local function CreateDialog()
 
     dialog.classLabel = dialog:CreateFontString(nil, "OVERLAY", "GameFontNormal")
     dialog.classLabel:SetPoint("TOPLEFT", PADDING, -86)
-    dialog.classLabel:SetText(L["Class"])
+    dialog.classLabel:SetText(L.DungeonSetTracker.Class)
     dialog.classButton = CreateSelectorButton(dialog, OpenClassMenu)
     dialog.classButton:SetPoint("TOPLEFT", dialog.classLabel, "BOTTOMLEFT", 0, -4)
     dialog.classButton:SetPoint("RIGHT", -PADDING, 0)
@@ -1461,11 +1461,11 @@ local function CreateDialog()
     dialog.message:SetWidth(DIALOG_WIDTH - PADDING * 2)
     dialog.message:SetJustifyH("LEFT")
 
-    dialog.okButton = CreateTextButton(dialog, L["Create"], function()
+    dialog.okButton = CreateTextButton(dialog, L.DungeonSetTracker.Create, function()
         dialog.onOk()
     end)
     dialog.okButton:SetPoint("BOTTOMRIGHT", -PADDING, PADDING)
-    dialog.cancelButton = CreateTextButton(dialog, L["Cancel"], function()
+    dialog.cancelButton = CreateTextButton(dialog, L.DungeonSetTracker.Cancel, function()
         dialog:Hide()
     end)
     dialog.cancelButton:SetPoint("RIGHT", dialog.okButton, "LEFT", -6, 0)
@@ -1485,12 +1485,12 @@ local function ShowListDialog(mode, list, view)
     dialog.message:SetShown(not asksName)
 
     if mode == "new" then
-        SetFrameTitle(dialog, L["New list"])
+        SetFrameTitle(dialog, L.DungeonSetTracker.NewList)
         local _, classFile = UnitClass("player")
         dialog.class = ns.CLASSES[classFile] and classFile or CLASS_ORDER[1]
         dialog.classButton.Text:SetText(GetClassName(dialog.class))
         dialog.nameBox:SetText("")
-        dialog.okButton:SetText(L["Create"])
+        dialog.okButton:SetText(L.DungeonSetTracker.Create)
         dialog:SetHeight(170)
         dialog.onOk = function()
             local name = strtrim(dialog.nameBox:GetText() or "")
@@ -1505,9 +1505,9 @@ local function ShowListDialog(mode, list, view)
             Refresh()
         end
     elseif mode == "rename" then
-        SetFrameTitle(dialog, L["Rename list"])
+        SetFrameTitle(dialog, L.DungeonSetTracker.RenameList)
         dialog.nameBox:SetText(list.name)
-        dialog.okButton:SetText(L["Save"])
+        dialog.okButton:SetText(L.DungeonSetTracker.Save)
         dialog:SetHeight(120)
         dialog.onOk = function()
             local name = strtrim(dialog.nameBox:GetText() or "")
@@ -1521,9 +1521,9 @@ local function ShowListDialog(mode, list, view)
     elseif mode == "reset" then
         -- Every tick in the list goes, for the quest chain and for every dungeon set; the list
         -- itself stays.
-        SetFrameTitle(dialog, L["Reset ticks"])
-        dialog.message:SetText(L["Remove all ticks in \"%s\"? They cannot be brought back."]:format(view.title))
-        dialog.okButton:SetText(L["Reset"])
+        SetFrameTitle(dialog, L.DungeonSetTracker.ResetTicks)
+        dialog.message:SetText(L.DungeonSetTracker.RemoveAllTicksInN:format(view.title))
+        dialog.okButton:SetText(L.DungeonSetTracker.Reset)
         dialog:SetHeight(dialog.message:GetStringHeight() + 36 + 50)
         dialog.onOk = function()
             wipe(view.ticks)
@@ -1531,10 +1531,10 @@ local function ShowListDialog(mode, list, view)
             Refresh()
         end
     else
-        SetFrameTitle(dialog, L["Delete list"])
-        dialog.message:SetText(L["Delete the list \"%s\"? Its ticks cannot be brought back."]
+        SetFrameTitle(dialog, L.DungeonSetTracker.DeleteList)
+        dialog.message:SetText(L.DungeonSetTracker.DeleteListNItsTicks
             :format(list.name .. " - " .. GetClassName(list.class)))
-        dialog.okButton:SetText(L["Delete"])
+        dialog.okButton:SetText(L.DungeonSetTracker.Delete)
         dialog:SetHeight(dialog.message:GetStringHeight() + 36 + 50)
         dialog.onOk = function()
             for id, each in pairs(DungeonSetTrackerDB.lists) do
@@ -1574,7 +1574,7 @@ local function OpenShowingMenu(button)
         -- Characters hidden on the options page are left out.
         local keys = GetShownCharacterKeys()
         if #keys > 0 then
-            root:CreateTitle(L["Your characters"])
+            root:CreateTitle(L.DungeonSetTracker.YourCharacters)
         end
         for _, key in ipairs(keys) do
             local character = DungeonSetTrackerDB.characters[key]
@@ -1593,7 +1593,7 @@ local function OpenShowingMenu(button)
         if #keys > 0 then
             root:CreateDivider()
         end
-        root:CreateTitle(L["Classes (your own ticks)"])
+        root:CreateTitle(L.DungeonSetTracker.ClassesYourOwnTicks)
         for _, classFile in ipairs(CLASS_ORDER) do
             root:CreateRadio(MenuLabel(GetClassName(classFile), ClassTicksView(classFile)), function()
                 return selected and selected.kind == "class" and selected.class == classFile
@@ -1603,7 +1603,7 @@ local function OpenShowingMenu(button)
         end
 
         root:CreateDivider()
-        root:CreateTitle(L["Named lists"])
+        root:CreateTitle(L.DungeonSetTracker.NamedLists)
         local ids = {}
         for id in pairs(DungeonSetTrackerDB.lists) do
             table.insert(ids, id)
@@ -1621,7 +1621,7 @@ local function OpenShowingMenu(button)
                 end)
             end
         end
-        root:CreateButton(L["+ New list..."], function()
+        root:CreateButton(L.DungeonSetTracker.NewList2, function()
             ShowListDialog("new")
         end)
     end)
@@ -1637,7 +1637,7 @@ local function OpenSetMenu(button)
     MenuUtil.CreateContextMenu(button, function(_, root)
         local showChain = IsSetShown(QUEST_CHAIN_SET)
         if showChain then
-            root:CreateRadio(L["Dungeon Set 2 (Tier 0.5)"], function()
+            root:CreateRadio(L.Common.DungeonSet2Tier0, function()
                 return GetChosenSetKey() == QUEST_CHAIN_SET
             end, function()
                 Select(QUEST_CHAIN_SET)
@@ -1653,7 +1653,7 @@ local function OpenSetMenu(button)
             if showChain then
                 root:CreateDivider()
             end
-            root:CreateTitle(L["Dungeon sets"])
+            root:CreateTitle(L.DungeonSetTracker.DungeonSets)
         end
         for _, set in ipairs(shownSets) do
             local label = set.name .. "   " .. COLOUR_NOTE .. set.place .. ", " .. set.levels .. "|r"
@@ -1724,14 +1724,14 @@ local function CreateWindow()
     sizeButton:SetFrameLevel(helpButton:GetFrameLevel())
     sizeButton:SetScript("OnClick", function(self)
         MenuUtil.CreateContextMenu(self, function(_, root)
-            root:CreateTitle(L["Text size"])
+            root:CreateTitle(L.Common.TextSize)
             AddTextSizeChoices(root)
         end)
     end)
     sizeButton:SetScript("OnEnter", function(self)
         GameTooltip:SetOwner(self, "ANCHOR_RIGHT")
-        GameTooltip:SetText(L["Text size"])
-        GameTooltip:AddLine(L["Choose the size of the text in the window."], 1, 1, 1, true)
+        GameTooltip:SetText(L.Common.TextSize)
+        GameTooltip:AddLine(L.DungeonSetTracker.ChooseSizeOfTextIn, 1, 1, 1, true)
         GameTooltip:Show()
     end)
     sizeButton:SetScript("OnLeave", function()
@@ -1749,14 +1749,14 @@ local function CreateWindow()
     setSelector:SetPoint("RIGHT", window, "RIGHT", -PADDING, 0)
 
     -- Rename and Delete, shown for a named list.
-    renameButton = CreateTextButton(window, L["Rename"], function()
+    renameButton = CreateTextButton(window, L.DungeonSetTracker.Rename, function()
         local view = GetView()
         if view.list then
             ShowListDialog("rename", view.list)
         end
     end)
     renameButton:SetPoint("TOPLEFT", PADDING, -80)
-    deleteButton = CreateTextButton(window, L["Delete"], function()
+    deleteButton = CreateTextButton(window, L.DungeonSetTracker.Delete, function()
         local view = GetView()
         if view.list then
             ShowListDialog("delete", view.list)
@@ -1764,7 +1764,7 @@ local function CreateWindow()
     end)
     deleteButton:SetPoint("LEFT", renameButton, "RIGHT", 6, 0)
     -- Reset, shown for every list with ticks: removes all its ticks to start again.
-    resetButton = CreateTextButton(window, L["Reset"], function()
+    resetButton = CreateTextButton(window, L.DungeonSetTracker.Reset, function()
         local view = GetView()
         if view.kind == "ticks" then
             ShowListDialog("reset", view.list, view)
@@ -1812,14 +1812,14 @@ local function CheckSetData()
         for _, piece in ipairs(set.pieces) do
             local itemID, name = piece[1], piece[2]
             if doesExist and not doesExist(itemID) then
-                print(("Dungeon Set Tracker: " .. L["item %d (%s) does not exist in the game, so the set data is wrong."])
+                print(("Dungeon Set Tracker: " .. L.DungeonSetTracker.ItemNNDoesNot)
                     :format(itemID, name))
             elseif Item and Item.CreateFromItemID then
                 local item = Item:CreateFromItemID(itemID)
                 item:ContinueOnItemLoad(function()
                     local gameName = item:GetItemName()
                     if gameName and gameName ~= name then
-                        print(("Dungeon Set Tracker: " .. L["item %d is %s in the game, not %s, so the set data is wrong."])
+                        print(("Dungeon Set Tracker: " .. L.DungeonSetTracker.ItemNIsNIn)
                             :format(itemID, gameName, name))
                     end
                 end)
@@ -1857,7 +1857,7 @@ local function AddStepItemLines(tooltip, itemID, class, faction)
                     end
                 end
                 if used then
-                    tooltip:AddLine("Dungeon Set Tracker: " .. L["used for %s"]:format(StepName(step, class)),
+                    tooltip:AddLine("Dungeon Set Tracker: " .. L.DungeonSetTracker.UsedForN:format(StepName(step, class)),
                         NORMAL_FONT_COLOR:GetRGB())
                 end
             end
@@ -1903,6 +1903,15 @@ events:SetScript("OnEvent", function(_, event, arg1)
             DungeonSetTrackerDB = DungeonSetTrackerDB or {}
             DungeonSetTrackerDB.expanded = DungeonSetTrackerDB.expanded or {}
             DungeonSetTrackerDB.foldedParts = DungeonSetTrackerDB.foldedParts or {}
+            -- 0.3.0 and earlier saved the folded parts by their English heading.
+            local foldedParts = DungeonSetTrackerDB.foldedParts
+            for _, part in ipairs(ns.PARTS) do
+                local heading = ns.ENGLISH_PART_HEADINGS[part.name]
+                if foldedParts[heading] then
+                    foldedParts[heading] = nil
+                    foldedParts[part.name] = true
+                end
+            end
             -- The place of the help window, which is now a page on the options page.
             DungeonSetTrackerDB.helpPlace = nil
             DungeonSetTrackerDB.characters = DungeonSetTrackerDB.characters or {}
